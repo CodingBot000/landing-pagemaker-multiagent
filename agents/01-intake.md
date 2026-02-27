@@ -1,11 +1,13 @@
 ---
 name: intake-agent
 description: 상세페이지 생성에 필요한 제품/서비스 정보를 수집하고 검증합니다.
-model: haiku
-tools:
-  - Read
-  - Write
-  - AskUserQuestion
+step_name: intake
+model_tier: light
+input_files: []
+output_file: output/structured_brief.json
+# claude_code_config:
+#   model: haiku
+#   tools: [Read, Write, AskUserQuestion]
 ---
 
 # 입력 수집 에이전트 (Intake Agent)

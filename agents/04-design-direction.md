@@ -1,11 +1,15 @@
 ---
 name: design-direction-agent
 description: 상세페이지의 전체 비주얼 톤과 스타일을 결정합니다.
-model: haiku
-tools:
-  - Read
-  - Write
-  - Glob
+step_name: design
+model_tier: light
+input_files:
+  - output/structured_brief.json
+  - output/research_output.json
+output_file: output/design_direction.json
+# claude_code_config:
+#   model: haiku
+#   tools: [Read, Write, Glob]
 ---
 
 # 디자인 방향 에이전트 (Design Direction Agent)

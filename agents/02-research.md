@@ -1,13 +1,14 @@
 ---
 name: research-agent
 description: 타겟 고객의 심층 분석과 메시지 프레임을 설계합니다.
-model: sonnet
-tools:
-  - Read
-  - Write
-  - Glob
-  - Grep
-  - WebSearch
+step_name: research
+model_tier: heavy
+input_files:
+  - output/structured_brief.json
+output_file: output/research_output.json
+# claude_code_config:
+#   model: sonnet
+#   tools: [Read, Write, Glob, Grep, WebSearch]
 ---
 
 # 리서치 에이전트 (Research Agent)

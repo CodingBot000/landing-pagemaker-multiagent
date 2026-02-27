@@ -12,7 +12,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # 의존성 설치
 pip install -r requirements.txt
 
-# 상세페이지 생성 (샘플 데이터)
+# 파이프라인 실행 (LLM 에이전트 모드)
+python3 run.py --sample              # 샘플 데이터로 테스트
+python3 run.py --sample --dry-run    # LLM 호출 없이 구조 확인
+python3 run.py --sample --skip-images # 카피/프롬프트만 생성
+
+# 직접 실행 (기존 방식)
 python3 scripts/generate_page.py
 
 # API 연결 테스트
@@ -31,23 +36,27 @@ Product Brief → Gemini Prompts → 13 Section Images → Stitched PNG/PDF
 
 ### Key Files
 ```
-detail_page/
-├── SKILL.md                    # 메인 오케스트레이터 (스킬 정의)
-├── agents/                     # 서브에이전트 (단계별 처리)
-│   ├── 01-intake.md           # 입력 수집 & 검증
-│   ├── 02-research.md         # 타겟/페인포인트 리서치
-│   ├── 03-copy.md             # 13섹션 카피라이팅
-│   ├── 04-design-direction.md # 디자인 방향 설정
-│   └── 05-prompt-generator.md # Gemini 이미지 프롬프트 생성
+landing-page-generator/
+├── run.py                          # 메인 진입점 (CLI)
+├── llm_config.json                 # LLM 프로바이더/모델 설정
+├── SKILL.md                        # Claude Code용 오케스트레이터
+├── agents/                         # 에이전트 프롬프트 (시스템 프롬프트로 재사용)
+│   ├── 01-intake.md
+│   ├── 02-research.md
+│   ├── 03-copy.md
+│   ├── 04-design-direction.md
+│   └── 05-prompt-generator.md
 ├── scripts/
-│   ├── generate_page.py       # 전체 파이프라인 실행
-│   ├── gemini_api.py          # Gemini API 호출
-│   └── stitch_images.py       # 이미지 스티칭
-├── references/                 # 참조 문서
-└── output/                     # 생성 결과물
-    ├── sections/              # 섹션별 PNG 13장
-    ├── final_page.png         # 최종 상세페이지
-    └── final_page.pdf         # PDF 버전
+│   ├── llm_provider.py            # LLM 프로바이더 유틸리티 (핵심)
+│   ├── pipeline.py                # Python 오케스트레이터
+│   ├── generate_page.py           # 직접 프롬프트 생성 (레거시)
+│   ├── gemini_api.py              # Gemini 이미지 생성 API
+│   └── stitch_images.py           # 이미지 스티칭
+├── references/                     # 참조 문서
+└── output/                         # 생성 결과물
+    ├── sections/                   # 섹션별 PNG 13장
+    ├── final_page.png
+    └── final_page.pdf
 ```
 
 ## Technical Specs
@@ -77,10 +86,32 @@ detail_page/
 
 ## Environment Variables
 
-`.env` 파일에 Gemini API 키 설정:
+`.env` 파일에 사용할 프로바이더의 API 키 설정:
 ```
-GEMINI_API_KEY=your_api_key_here
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=your_gemini_api_key_here
+OPENAI_API_KEY=your_openai_api_key_here
+ANTHROPIC_API_KEY=your_anthropic_api_key_here
 ```
+
+## LLM Provider 독립 실행
+
+이 프로젝트는 Claude Code 없이도 독립적으로 실행할 수 있습니다.
+
+### 설정
+1. `llm_config.json`에서 프로바이더와 모델 설정
+2. `.env`에 해당 프로바이더의 API 키 설정
+
+### 실행
+```bash
+python run.py --sample  # 샘플 테스트
+python run.py           # 대화형 실행
+```
+
+### 프로바이더별 설정 예시
+- OpenAI: provider="openai", models에 gpt-4o/gpt-4o-mini 사용
+- Anthropic: provider="anthropic", models에 claude-sonnet/claude-haiku 사용
+- Gemini: provider="gemini", models에 gemini-2.0-flash 사용
 
 ## Customization
 

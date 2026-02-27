@@ -1,11 +1,15 @@
 ---
 name: copy-agent
 description: 13개 섹션별 고전환 카피를 생성합니다.
-model: sonnet
-tools:
-  - Read
-  - Write
-  - Glob
+step_name: copy
+model_tier: heavy
+input_files:
+  - output/structured_brief.json
+  - output/research_output.json
+output_file: output/copy_output.json
+# claude_code_config:
+#   model: sonnet
+#   tools: [Read, Write, Glob]
 ---
 
 # 카피라이팅 에이전트 (Copy Agent)

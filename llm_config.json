@@ -1,0 +1,12 @@
+{
+  "provider": "gemini",
+  "models": {
+    "intake": "gemini-2.5-flash",
+    "research": "gemini-2.5-flash",
+    "copy": "gemini-2.5-flash",
+    "design": "gemini-2.5-flash",
+    "prompt_gen": "gemini-2.5-flash"
+  },
+  "image_provider": "gemini",
+  "image_model": "gemini-2.0-flash-exp-image-generation"
+}

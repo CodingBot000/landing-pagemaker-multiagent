@@ -1,6 +1,10 @@
 """
 상세페이지 전체 생성 파이프라인
 입력 정보를 받아 최종 PNG/PDF까지 생성합니다.
+
+두 가지 모드:
+  1. 직접 모드 (기존): generate_landing_page() - 하드코딩된 프롬프트로 직접 생성
+  2. 파이프라인 모드: generate_with_pipeline() - LLM 에이전트 파이프라인 사용
 """
 
 import os
@@ -15,24 +19,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.gemini_api import generate_image, test_api_connection
 from scripts.stitch_images import stitch_from_directory, create_preview
-
-
-# 섹션별 기본 높이
-SECTION_HEIGHTS = {
-    "01_hero": 800,
-    "02_pain": 600,
-    "03_problem": 500,
-    "04_story": 700,
-    "05_solution": 400,
-    "06_how_it_works": 600,
-    "07_social_proof": 800,
-    "08_authority": 500,
-    "09_benefits": 700,
-    "10_risk_removal": 500,
-    "11_comparison": 400,
-    "12_target_filter": 400,
-    "13_final_cta": 600
-}
+from scripts.sections_config import get_section_heights, get_section_keys
 
 
 def create_sample_brief() -> Dict[str, Any]:
@@ -66,7 +53,7 @@ def create_sample_brief() -> Dict[str, Any]:
 
 def generate_section_prompts(brief: Dict[str, Any]) -> Dict[str, Dict]:
     """
-    Brief 정보를 바탕으로 13개 섹션의 Gemini 프롬프트를 생성합니다.
+    Brief 정보를 바탕으로 활성 섹션의 Gemini 프롬프트를 생성합니다.
     """
     style = brief.get("style_preset", "minimal")
     colors = brief.get("brand_colors", {})
@@ -375,7 +362,9 @@ Include: Glowing CTA button effect, urgency indicators, professional close.
         }
     }
 
-    return prompts
+    # 활성 섹션만 필터링
+    active_keys = set(get_section_keys())
+    return {k: v for k, v in prompts.items() if k in active_keys}
 
 
 def save_prompts(prompts: Dict, output_path: str):
@@ -485,13 +474,65 @@ def generate_landing_page(
     return None
 
 
-if __name__ == "__main__":
-    # 샘플 상세페이지 생성
-    result = generate_landing_page(
-        brief=None,  # 샘플 사용
-        output_dir="output",
-        skip_generation=False  # 실제 생성
+def generate_with_pipeline(
+    brief: Optional[Dict[str, Any]] = None,
+    output_dir: str = "output",
+    skip_images: bool = False,
+    dry_run: bool = False,
+) -> Optional[str]:
+    """
+    LLM 에이전트 파이프라인을 사용하여 상세페이지를 생성합니다.
+    pipeline.py의 run_pipeline()을 호출합니다.
+
+    Args:
+        brief: 제품 정보 (없으면 샘플 사용)
+        output_dir: 출력 디렉토리
+        skip_images: True면 이미지 생성 스킵
+        dry_run: True면 LLM 호출 없이 구조만 확인
+
+    Returns:
+        최종 페이지 경로
+    """
+    from scripts.pipeline import run_pipeline
+
+    if brief is None:
+        brief = create_sample_brief()
+
+    return run_pipeline(
+        product_info=brief,
+        output_dir=output_dir,
+        skip_images=skip_images,
+        dry_run=dry_run,
     )
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="상세페이지 생성")
+    parser.add_argument(
+        "--mode",
+        choices=["direct", "pipeline"],
+        default="direct",
+        help="생성 모드: direct(기존) 또는 pipeline(LLM 에이전트)",
+    )
+    parser.add_argument("--skip-generation", action="store_true", help="이미지 생성 스킵")
+    parser.add_argument("--dry-run", action="store_true", help="LLM 호출 없이 구조만 확인")
+    args = parser.parse_args()
+
+    if args.mode == "pipeline":
+        result = generate_with_pipeline(
+            brief=None,
+            output_dir="output",
+            skip_images=args.skip_generation,
+            dry_run=args.dry_run,
+        )
+    else:
+        result = generate_landing_page(
+            brief=None,
+            output_dir="output",
+            skip_generation=args.skip_generation,
+        )
 
     if result:
         print(f"\nSuccess! Check: {result}")

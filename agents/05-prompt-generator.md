@@ -1,11 +1,15 @@
 ---
 name: prompt-generator-agent
 description: 13개 섹션별 Gemini 이미지 생성 프롬프트를 작성합니다.
-model: sonnet
-tools:
-  - Read
-  - Write
-  - Glob
+step_name: prompt_gen
+model_tier: heavy
+input_files:
+  - output/copy_output.json
+  - output/design_direction.json
+output_file: output/gemini_prompts.json
+# claude_code_config:
+#   model: sonnet
+#   tools: [Read, Write, Glob]
 ---
 
 # 프롬프트 생성 에이전트 (Prompt Generator Agent)

@@ -1,24 +1,41 @@
 """
 Gemini API를 사용하여 상세페이지 섹션 이미지를 생성하는 모듈
-Gemini 3 Pro Image Preview 모델 사용
+이미지 생성용 Gemini API 전용 모듈 (llm_provider.py의 설정을 참조)
 """
 
 import os
 import json
 import base64
+import sys
 import time
 from pathlib import Path
 from typing import Optional
 import requests
 from dotenv import load_dotenv
 
+# 프로젝트 루트 추가
+PROJECT_ROOT = Path(__file__).parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+
 # .env 파일 로드
 load_dotenv()
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
-# Gemini 3 Pro Image Preview 모델 (Nano Banana Pro)
-MODEL_NAME = "gemini-3-pro-image-preview"
+def _get_image_config():
+    """llm_provider 설정에서 이미지 생성 관련 설정을 가져온다."""
+    try:
+        from scripts.llm_provider import get_config, get_api_key
+        config = get_config()
+        api_key = get_api_key(config.get("image_provider", "gemini"))
+        model = config.get("image_model", "gemini-2.0-flash-exp")
+        return api_key, model
+    except ImportError:
+        # llm_provider를 사용할 수 없는 경우 기존 방식으로 폴백
+        return os.getenv("GEMINI_API_KEY"), "gemini-3-pro-image-preview"
+
+
+# 설정에서 API 키와 모델 로드
+GEMINI_API_KEY, MODEL_NAME = _get_image_config()
 GEMINI_API_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL_NAME}:generateContent"
 
 
